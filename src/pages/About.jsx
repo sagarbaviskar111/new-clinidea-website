@@ -369,17 +369,60 @@ const About = () => {
         </div>
       </section>
 
-      {/* MSME Registration Section */}
+      {/* MSME Registration and ISO Certification Section */}
       <section className="msme-section py-5" style={{ background: 'var(--color-bg-light)', borderTop: '1px solid var(--color-border)' }}>
         <div className="container">
-          <div className="row align-items-center justify-content-center">
-            <div className="col-lg-8 text-center text-lg-start d-flex flex-column flex-lg-row align-items-center bg-white p-4 rounded-4 shadow-sm border" style={{ gap: '2rem' }}>
-              <img src="/images/msme_logo_official.png" alt="MSME Logo" style={{ width: '150px', height: '150px', objectFit: 'contain' }} className="rounded-3 shadow-sm" />
-              <div>
-                <h3 className="mb-3" style={{ color: 'var(--color-primary)', fontWeight: 800 }}>Govt. Recognised MSME</h3>
-                <p className="mb-1" style={{ fontSize: '1.1rem', color: 'var(--color-text-dark)' }}><strong>Name of Enterprise:</strong> CLINIDEA EDUCATION</p>
-                <p className="mb-1" style={{ fontSize: '1.1rem', color: 'var(--color-text-dark)' }}><strong>Udyam Registration Number:</strong> UDYAM-MH-14-0169362</p>
-                <p className="mb-0" style={{ fontSize: '1.1rem', color: 'var(--color-text-dark)' }}><strong>Date of Registration:</strong> 05/11/2025</p>
+          <div className="row g-4 justify-content-center">
+            <div className="col-lg-5">
+              <div className="h-100 text-center d-flex flex-column justify-content-center align-items-center bg-white p-4 rounded-4 shadow-sm border" style={{ gap: '1.5rem' }}>
+                <img loading="lazy" src="/images/msme_logo_official.png" alt="MSME Logo" style={{ width: '150px', height: '150px', objectFit: 'contain' }} className="rounded-3 shadow-sm" />
+                <div>
+                  <h3 className="mb-3" style={{ color: 'var(--color-primary)', fontWeight: 800 }}>Govt. Recognised MSME</h3>
+                  <p className="mb-1" style={{ fontSize: '1.1rem', color: 'var(--color-text-dark)' }}><strong>Name of Enterprise:</strong> CLINIDEA EDUCATION</p>
+                  <p className="mb-1" style={{ fontSize: '1.1rem', color: 'var(--color-text-dark)' }}><strong>Udyam Registration Number:</strong> <span className="text-nowrap">UDYAM-MH-14-0169362</span></p>
+                  <p className="mb-0" style={{ fontSize: '1.1rem', color: 'var(--color-text-dark)' }}><strong>Date of Registration:</strong> 05/11/2025</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="col-lg-7">
+              <div className="h-100 text-center bg-white p-4 rounded-4 shadow-sm border" style={{ color: 'var(--color-text-dark)', overflowWrap: 'anywhere' }}>
+                {/* multiply hides the logo's off-white background on the white card */}
+                <img loading="lazy" src="/images/iso.jpeg" alt="ISO 9001:2015 Logo" className="mb-3" style={{ width: '150px', height: '150px', objectFit: 'contain', mixBlendMode: 'multiply' }} />
+                <h3 className="mb-1" style={{ color: 'var(--color-primary)', fontWeight: 800 }}>Audittech Certification Pvt. Ltd.</h3>
+                <p className="mb-3 fw-bold">International Management System Certificate</p>
+
+                <p className="mb-1">This certificate is hereby awarded to</p>
+                <h4 className="mb-1" style={{ color: 'var(--color-primary)', fontWeight: 800 }}>CLINIDEA EDUCATION</h4>
+                <p className="mb-3 small">HOUSE NO. 72, CLINIDEA EDUCATION, GHODASGAON, MUKTAINAGAR - MALKAPUR ROAD, MUKTAINAGAR, JALGAON, MAHARASHTRA - 425306, INDIA.</p>
+                <p className="mb-2">on being successfully audited by ACPL approved auditor(s), is found to comply with the requirements of</p>
+                <h4 className="mb-0" style={{ color: 'var(--color-primary)', fontWeight: 800 }}>ISO 9001 : 2015</h4>
+                <p className="mb-3 fw-bold">Quality Management System</p>
+
+                <p className="mb-1 fw-bold">Scope of Certification:</p>
+                <p className="mb-3 small">PROVISION OF ONLINE PROFESSIONAL TRAINING AND SKILL DEVELOPMENT SERVICES IN CLINICAL RESEARCH, PHARMACOVIGILANCE, CLINICAL DATA MANAGEMENT, REGULATORY AFFAIRS, MEDICAL WRITING, AND MEDICAL CODING.</p>
+
+                <div className="border-top border-bottom py-3 mb-3">
+                  <p className="mb-1"><strong>Certification Issue Date:</strong> 14/11/2026</p>
+                  <p className="mb-1"><strong>1st Surveillance Audit Due Date:</strong> 13/11/2027</p>
+                  <p className="mb-1"><strong>2nd Surveillance Audit Due Date:</strong> 13/11/2028</p>
+                  <p className="mb-1"><strong>Certification Expiry Date:</strong> 13/11/2029</p>
+                  <p className="mb-0"><strong>Certificate Number:</strong> E20261156515</p>
+                </div>
+
+                <p className="mb-3"><strong>Accredited</strong><br />QMS Certification CAB# 119012</p>
+
+                <div className="small">
+                  <p className="mb-2">
+                    <strong>Director (Certification)</strong><br />
+                    Audittech Certification Pvt. Ltd.<br />
+                    (Formerly Royal Assessments Pvt. Ltd.)<br />
+                    Tower - B, iThum, Plot No. A - 40, Sector - 62, Noida 201301, India.<br />
+                    <a style={{ color: 'var(--color-secondary)' }} href="https://www.royalapl.com" target="_blank" rel="noreferrer">www.royalapl.com</a>, <a style={{ color: 'var(--color-secondary)' }} href="mailto:info@royalapl.com">info@royalapl.com</a> Phone : +91 1146107691
+                  </p>
+                  <p className="mb-2">This Certificate can be verified at <a style={{ color: 'var(--color-secondary)' }} href="https://www.iafcertsearch.org" target="_blank" rel="noreferrer">www.iafcertsearch.org</a></p>
+                  <p className="mb-0 text-muted">ACPL is accredited by EGAC, Egypt. EGAC is member of International Accreditation Forum (IAF) and signatory of MLA.</p>
+                </div>
               </div>
             </div>
           </div>
