@@ -43,19 +43,6 @@ const AdminMentorManagement = lazy(() => import('./pages/AdminMentorManagement')
 const AdminCoordinatorManagement = lazy(() => import('./pages/AdminCoordinatorManagement'));
 const AdminReports = lazy(() => import('./pages/AdminReports'));
 const AdminCertificates = lazy(() => import('./pages/AdminCertificates'));
-const Register = lazy(() => import('./pages/Register'));
-const StudentPortfolioEdit = lazy(() => import('./pages/StudentPortfolioEdit'));
-const PublicStudentPortfolio = lazy(() => import('./pages/PublicStudentPortfolio'));
-const Login = lazy(() => import('./pages/Login'));
-const EnrollmentForm = lazy(() => import('./pages/EnrollmentForm'));
-const MentorLogin = lazy(() => import('./pages/MentorLogin'));
-const MentorDashboard = lazy(() => import('./pages/MentorDashboard'));
-const CoordinatorLogin = lazy(() => import('./pages/CoordinatorLogin'));
-const CoordinatorDashboard = lazy(() => import('./pages/CoordinatorDashboard'));
-const Unauthorized = lazy(() => import('./pages/Unauthorized'));
-const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
-const ResetPassword = lazy(() => import('./pages/ResetPassword'));
-const CertificateVerification = lazy(() => import('./pages/CertificateVerification'));
 
 const Events = lazy(() => import('./pages/Events'));
 const TakeQuiz = lazy(() => import('./pages/TakeQuiz'));
@@ -63,14 +50,9 @@ const Blogs = lazy(() => import('./pages/Blogs'));
 const BlogDetail = lazy(() => import('./pages/BlogDetail'));
 const PlacementsPage = lazy(() => import('./pages/PlacementsPage'));
 
-const RegisterInstructions = lazy(() => import('./pages/RegisterInstructions'));
-
 import ScrollToTop from './components/ScrollToTop';
 
-import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
-import MentorRoute from './components/MentorRoute';
-import CoordinatorRoute from './components/CoordinatorRoute';
 import GlobalPopups from './components/GlobalPopups';
 import Layout from './components/Layout';
 
@@ -133,26 +115,12 @@ function App() {
           <Route path="/admin/reports" element={<AdminRoute><AdminReports /></AdminRoute>} />
           <Route path="/admin/certificates" element={<AdminRoute><AdminCertificates /></AdminRoute>} />
           
-          <Route path="/mentor/login" element={<MentorLogin />} />
-          <Route path="/mentor/Login" element={<MentorLogin />} />
-          <Route path="/mentor/dashboard" element={<MentorRoute><MentorDashboard /></MentorRoute>} />
-          
-          <Route path="/studentcoordinator/login" element={<CoordinatorLogin />} />
-          <Route path="/studentcoordinator/Login" element={<CoordinatorLogin />} />
-          <Route path="/studentcoordinator/dashboard" element={<CoordinatorRoute><CoordinatorDashboard /></CoordinatorRoute>} />
-
-          <Route path="/certificate/verify/:certificateId" element={<CertificateVerification />} />
-          <Route path="/unauthorized" element={<Unauthorized />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/student/portfolio" element={<ProtectedRoute><StudentPortfolioEdit /></ProtectedRoute>} />
-          <Route path="/student-portfolio/:studentId" element={<PublicStudentPortfolio />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/student/Login" element={<Login />} />
-          <Route path="/student/login" element={<Login />} />
-          <Route path="/register-instructions" element={<ProtectedRoute><RegisterInstructions /></ProtectedRoute>} />
-          <Route path="/enroll" element={<ProtectedRoute><EnrollmentForm /></ProtectedRoute>} />
+          {/* Registration and payment now happen on each course's direct registration link, and
+              only the admin signs in here. Old shared URLs redirect instead of showing a blank page. */}
+          <Route path="/register" element={<Navigate to="/program" replace />} />
+          <Route path="/enroll" element={<Navigate to="/program" replace />} />
+          <Route path="/login" element={<Navigate to="/" replace />} />
+          <Route path="/student/login" element={<Navigate to="/" replace />} />
         </Routes>
         </Layout>
       </Suspense>

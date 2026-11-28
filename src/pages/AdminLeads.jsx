@@ -52,7 +52,7 @@ const AdminLeads = () => {
 
   useEffect(() => {
     fetchLeads();
-    // Fetch courses for brochure links
+    // Fetch courses for their registration links
     fetch(`${BASE_URL}/api/courses`)
       .then(res => res.ok ? res.json() : [])
       .then(data => {
@@ -144,8 +144,10 @@ const AdminLeads = () => {
 
   const getWhatsAppLink = (lead) => {
     const phoneNum = lead.phone.replace(/[^0-9]/g, '');
-    const registerLink = `${BASE_URL}/register?course=${encodeURIComponent(lead.courseInterest || '')}`;
-    const text = `Hello *${lead.name}* 👋,\n\nThank you for showing interest in the *Advanced Certification Course ${lead.courseInterest}*.\n\n🚀 *Register Now:* ${registerLink}\n\nOur team will connect with you soon to guide you further regarding the course.\n\nIf you have any questions regarding the course, placements, internship, or career opportunities, feel free to reply to this message. We’ll be happy to assist you.\n\nRegards,\n*Team Clinidea Education*`;
+    // The course's direct registration link; the line is left out when none is set.
+    const registerLink = courses.find(c => c.name === lead.courseInterest)?.registrationLink;
+    const registerLine = registerLink ? `\n\n🚀 *Register Now:* ${registerLink}` : '';
+    const text = `Hello *${lead.name}* 👋,\n\nThank you for showing interest in the *Advanced Certification Course ${lead.courseInterest}*.${registerLine}\n\nOur team will connect with you soon to guide you further regarding the course.\n\nIf you have any questions regarding the course, placements, internship, or career opportunities, feel free to reply to this message. We’ll be happy to assist you.\n\nRegards,\n*Team Clinidea Education*`;
     const encodedText = encodeURIComponent(text);
     
     const isAndroid = /Android/i.test(navigator.userAgent);

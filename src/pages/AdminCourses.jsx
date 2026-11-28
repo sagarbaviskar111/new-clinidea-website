@@ -22,11 +22,10 @@ const AdminCourses = () => {
     syllabus: '',
     youtubeUrl: '',
     deliveryMode: '',
-    batchStartDate: ''
+    batchStartDate: '',
+    registrationLink: ''
   });
   const [brochureFile, setBrochureFile] = useState(null);
-  const [applicationFormFile, setApplicationFormFile] = useState(null);
-  const [paymentPlan, setPaymentPlan] = useState({ installmentAdditionalFee: '', installments: [] });
 
   // Quick Media Assign State
   const [mediaCourseId, setMediaCourseId] = useState('');
@@ -58,10 +57,8 @@ const AdminCourses = () => {
 
   const openNewForm = () => {
     setEditingId(null);
-    setFormData({ name: '', description: '', duration: '', fees: '', syllabus: '', youtubeUrl: '', deliveryMode: '', batchStartDate: '' });
+    setFormData({ name: '', description: '', duration: '', fees: '', syllabus: '', youtubeUrl: '', deliveryMode: '', batchStartDate: '', registrationLink: '' });
     setBrochureFile(null);
-    setApplicationFormFile(null);
-    setPaymentPlan({ installmentAdditionalFee: '', installments: [] });
     setShowForm(true);
   };
 
@@ -75,30 +72,11 @@ const AdminCourses = () => {
       syllabus: course.syllabus || '',
       youtubeUrl: course.youtubeUrl || '',
       deliveryMode: course.deliveryMode || '',
-      batchStartDate: course.batchStartDate || ''
+      batchStartDate: course.batchStartDate || '',
+      registrationLink: course.registrationLink || ''
     });
     setBrochureFile(null);
-    setApplicationFormFile(null);
-    setPaymentPlan({
-      installmentAdditionalFee: course.paymentPlan?.installmentAdditionalFee ?? '',
-      installments: course.paymentPlan?.installments ? course.paymentPlan.installments.map(i => ({ amount: i.amount, daysAfter: i.daysAfter })) : []
-    });
     setShowForm(true);
-  };
-
-  const addInstallmentRow = () => {
-    setPaymentPlan(prev => ({ ...prev, installments: [...prev.installments, { amount: '', daysAfter: '' }] }));
-  };
-
-  const updateInstallmentRow = (index, field, value) => {
-    setPaymentPlan(prev => ({
-      ...prev,
-      installments: prev.installments.map((row, i) => i === index ? { ...row, [field]: value } : row)
-    }));
-  };
-
-  const removeInstallmentRow = (index) => {
-    setPaymentPlan(prev => ({ ...prev, installments: prev.installments.filter((_, i) => i !== index) }));
   };
 
   const deleteCourse = async (id) => {
@@ -130,7 +108,6 @@ const AdminCourses = () => {
     const token = localStorage.getItem('adminToken');
     
     let brochureUrl = undefined;
-    let applicationFormUrl = undefined;
 
     if (brochureFile) {
       const uploadUrl = `${BASE_URL}/api/admin/upload-brochure`;
@@ -151,36 +128,11 @@ const AdminCourses = () => {
       }
     }
 
-    if (applicationFormFile) {
-      const uploadUrl = `${BASE_URL}/api/admin/upload-brochure`;
-      const filePayload = new FormData();
-      filePayload.append('file', applicationFormFile);
-
-      const uploadRes = await fetch(uploadUrl, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` },
-        body: filePayload
-      });
-
-      if (uploadRes.ok) {
-        const uData = await uploadRes.json();
-        applicationFormUrl = uData.url;
-      } else {
-        alert("Application form upload failed.");
-      }
-    }
-
     const payload = {
       ...formData,
       youtubeUrl: getEmbedUrl(formData.youtubeUrl),
-      ...(brochureUrl && { brochureUrl }),
-      ...(applicationFormUrl && { applicationFormUrl }),
-      paymentPlan: {
-        installmentAdditionalFee: paymentPlan.installmentAdditionalFee ? parseFloat(paymentPlan.installmentAdditionalFee) : null,
-        installments: paymentPlan.installments
-          .filter(row => row.amount && row.daysAfter !== '')
-          .map(row => ({ amount: parseFloat(row.amount), daysAfter: parseInt(row.daysAfter, 10) }))
-      }
+      registrationLink: formData.registrationLink.trim(),
+      ...(brochureUrl && { brochureUrl })
     };
 
     const targetUrl = editingId 
@@ -197,7 +149,10 @@ const AdminCourses = () => {
         body: JSON.stringify(payload)
       });
       
-      if (!res.ok) throw new Error("Failed to save course data.");
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || "Failed to save course data.");
+      }
       
       setShowForm(false);
       fetchCourses();
@@ -382,77 +337,27 @@ const AdminCourses = () => {
                 </div>
 
                 <div className="mb-4">
+                  <label className="form-label fw-bold">Direct Registration Link</label>
+                  <input type="url" className="form-control form-control-lg bg-light" name="registrationLink" value={formData.registrationLink} onChange={handleInputChange} placeholder="https://..." />
+                  <small className="text-muted">The "Register Now" button on this course opens this link, where the student registers and pays. If left empty, the button opens the Contact page.</small>
+                </div>
+
+                <div className="mb-4">
                   <label className="form-label fw-bold">Description</label>
                   <textarea className="form-control bg-light" rows="3" name="description" value={formData.description} onChange={handleInputChange} placeholder="Course description..."></textarea>
                 </div>
 
                 <div className="row g-4 mb-5">
-                  <div className="col-md-6">
+                  <div className="col-md-8">
                     <label className="form-label fw-bold">Syllabus</label>
                     <textarea className="form-control bg-light" rows="5" name="syllabus" value={formData.syllabus} onChange={handleInputChange} placeholder="Course syllabus..."></textarea>
                   </div>
-                  <div className="col-md-3">
+                  <div className="col-md-4">
                     <label className="form-label fw-bold d-block">Information Brochure (PDF)</label>
                     <div className="p-3 border rounded bg-light">
                       <p className="text-muted small mb-2">Upload a new brochure to replace the existing one.</p>
                       <input type="file" className="form-control" onChange={e => setBrochureFile(e.target.files[0])} accept=".pdf,.doc,.docx" />
                     </div>
-                  </div>
-                  <div className="col-md-3">
-                    <label className="form-label fw-bold d-block">Application Form Template (PDF)</label>
-                    <div className="p-3 border rounded bg-light">
-                      <p className="text-muted small mb-2">Blank form students download in Step 2 to fill and re-upload.</p>
-                      <input type="file" className="form-control" onChange={e => setApplicationFormFile(e.target.files[0])} accept=".pdf,.doc,.docx" />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="card border bg-light mb-5">
-                  <div className="card-body p-4">
-                    <h5 className="fw-bold mb-1"><i className="fa fa-credit-card me-2"></i>Payment Plan</h5>
-                    <p className="text-muted small mb-4">
-                      The base course fee (set in "Fees" above) is the same whether a student pays in full or in installments.
-                      Choosing installments adds a separate processing fee, charged once with the first installment. Coupons apply to the base fee only, never to the processing fee.
-                    </p>
-
-                    <div className="row g-3 mb-4">
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Installment Processing Fee (₹)</label>
-                        <input type="number" className="form-control bg-white" placeholder="e.g. 2000" value={paymentPlan.installmentAdditionalFee} onChange={e => setPaymentPlan(prev => ({ ...prev, installmentAdditionalFee: e.target.value }))} />
-                        <small className="text-muted">Added on top of the base fee only for students who choose the installment plan, payable with their first installment.</small>
-                      </div>
-                    </div>
-
-                    <label className="form-label fw-bold d-block">Installment Schedule (break down the base fee above by date)</label>
-                    {paymentPlan.installments.map((row, idx) => (
-                      <div className="row g-2 align-items-center mb-2" key={idx}>
-                        <div className="col-auto fw-bold text-muted">#{idx + 1}</div>
-                        <div className="col-md-3">
-                          <input type="number" className="form-control bg-white" placeholder="Amount (₹)" value={row.amount} onChange={e => updateInstallmentRow(idx, 'amount', e.target.value)} />
-                        </div>
-                        <div className="col-md-3">
-                          <input type="number" className="form-control bg-white" placeholder="Days after registration" value={row.daysAfter} onChange={e => updateInstallmentRow(idx, 'daysAfter', e.target.value)} />
-                        </div>
-                        <div className="col-auto">
-                          <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => removeInstallmentRow(idx)}><i className="fa fa-trash"></i></button>
-                        </div>
-                      </div>
-                    ))}
-                    <button type="button" className="btn btn-sm btn-outline-primary fw-bold mt-2" onClick={addInstallmentRow}>
-                      <i className="fa fa-plus me-1"></i> Add Installment
-                    </button>
-                    {paymentPlan.installments.length > 0 && (() => {
-                      const allocated = paymentPlan.installments.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
-                      const target = parseFloat(formData.fees) || 0;
-                      const remaining = target - allocated;
-                      return (
-                        <p className={`small mt-3 mb-0 fw-bold ${target && remaining !== 0 ? 'text-danger' : 'text-success'}`}>
-                          Allocated: ₹{allocated}{target ? ` of ₹${target} base fee` : ''}
-                          {target && remaining !== 0 ? ` (₹${Math.abs(remaining)} ${remaining > 0 ? 'unallocated' : 'over-allocated'})` : ''}
-                          {' '}&mdash; plus a ₹{parseFloat(paymentPlan.installmentAdditionalFee) || 0} processing fee with installment 1.
-                        </p>
-                      );
-                    })()}
                   </div>
                 </div>
 
@@ -490,6 +395,13 @@ const AdminCourses = () => {
                           <td className="fw-bold text-dark">
                             {course.name}
                             <div className="mt-1">
+                              {course.registrationLink ? (
+                                <a href={course.registrationLink} target="_blank" rel="noreferrer" className="badge bg-success text-decoration-none me-1" title={course.registrationLink}>
+                                  <i className="fa fa-link"></i> Registration Link
+                                </a>
+                              ) : (
+                                <span className="badge bg-warning text-dark me-1" title="Register Now opens the Contact page">No Registration Link</span>
+                              )}
                               {course.youtubeUrl && <span className="badge bg-danger me-1" title="YouTube Video Attached"><i className="fab fa-youtube"></i> Video</span>}
                               {course.brochureUrl ? (
                                 <a href={`${BASE_URL}${course.brochureUrl}`} target="_blank" rel="noreferrer" className="badge bg-info text-decoration-none me-1" title="View uploaded brochure">
@@ -497,13 +409,6 @@ const AdminCourses = () => {
                                 </a>
                               ) : (
                                 <span className="badge bg-secondary me-1" title="No brochure uploaded">No Brochure</span>
-                              )}
-                              {course.applicationFormUrl ? (
-                                <a href={`${BASE_URL}${course.applicationFormUrl}`} target="_blank" rel="noreferrer" className="badge bg-primary text-decoration-none" title="View application form template">
-                                  <i className="fa fa-file-pdf-o"></i> View Application Form
-                                </a>
-                              ) : (
-                                <span className="badge bg-secondary" title="No application form uploaded">No Application Form</span>
                               )}
                             </div>
                           </td>

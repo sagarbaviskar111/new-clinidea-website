@@ -42,8 +42,15 @@ const CourseCTAs = ({ courseData, courseName, variant = 'default' }) => {
     }
   };
 
+  // Registration and payment happen on the course's direct link, set by the admin in Course master.
+  // A course without a link sends the visitor to the contact page instead.
   const handleRegister = () => {
-    navigate(courseName ? `/register?course=${encodeURIComponent(courseName)}` : '/register');
+    const link = courseData?.registrationLink?.trim();
+    if (link && /^https?:\/\//i.test(link)) {
+      window.open(link, '_blank', 'noopener,noreferrer');
+    } else {
+      navigate('/contact');
+    }
   };
 
 
